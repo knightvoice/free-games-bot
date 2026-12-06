@@ -1,0 +1,11 @@
+{
+  "name": "free-games-bot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Posts free game giveaways (Epic, Steam, GOG, itch.io, ...) to a Discord channel.",
+  "type": "module",
+  "scripts": {
+    "start": "node bot.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

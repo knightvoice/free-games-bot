@@ -1,0 +1,39 @@
+name: Check for free games
+
+on:
+  schedule:
+    - cron: "*/30 * * * *" # every 30 minutes (GitHub may delay runs a bit)
+  workflow_dispatch: # "Run workflow" button for manual checks
+
+permissions:
+  contents: write # to save posted.json back to the repo
+
+concurrency:
+  group: free-games
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Post new free games to Discord
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: node bot.mjs
+
+      - name: Save what was posted
+        run: |
+          if ! git diff --quiet posted.json 2>/dev/null || [ -n "$(git ls-files --others posted.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add posted.json
+            git commit -m "Update posted games"
+            git push
+          fi
