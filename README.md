@@ -1,10 +1,14 @@
 # Free Games Bot
 
-Posts free-to-keep game giveaways to a Discord channel. It checks every 30 minutes and posts each game once, with the cover art, store, normal price, when the offer ends, and a link to claim it.
+Posts official free-to-keep promos from game stores to a Discord channel. It checks every 30 minutes and posts each game once, with the cover art, store, normal price, when the offer ends, and links to claim it in the browser or open it in the store app.
 
-**Sources**
-- Epic Games Store: Epic's official free-games feed
-- Steam, GOG, itch.io, IndieGala, Ubisoft, Battle.net, EA and others: the [GamerPower](https://www.gamerpower.com) API
+**Stores**: Epic Games, Steam, GOG, Ubisoft, EA and Battle.net. Only games the store itself gives away for free; third-party key giveaways are skipped.
+- Epic: Epic's official free-games feed
+- Steam: store search for games that are 100% off
+- GOG: catalog search for games discounted to $0
+- Ubisoft, EA and Battle.net (and GOG homepage giveaways): [GamerPower](https://www.gamerpower.com), keeping only promos run by the store itself
+
+**Open in app**: Discord only makes http(s) links clickable, so the app link goes through `docs/open.html` (GitHub Pages). That page forwards to `steam://`, `com.epicgames.launcher://` and other store-app links, and only to those.
 
 It runs on GitHub Actions, so you don't need a server and your PC can be off.
 
@@ -27,4 +31,3 @@ This prints what it would post and doesn't send anything to Discord. Requires No
 
 ## Notes
 - `posted.json` keeps track of what has already been posted, so nothing gets posted twice. The workflow commits it back to the repo after each run. Delete it to repost everything that is currently free.
-- To change which stores are included, edit the `platform=` list in `GAMERPOWER_URL` in `bot.mjs`.

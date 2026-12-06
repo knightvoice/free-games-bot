@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Opening store app</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #1e1f22; color: #dbdee1;
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 16px; box-sizing: border-box; }
+  main { max-width: 420px; text-align: center; }
+  h1 { font-size: 20px; margin: 0 0 8px; color: #fff; }
+  p { margin: 0 0 16px; color: #b5bac1; }
+  a.btn { display: inline-block; background: #5865f2; color: #fff; text-decoration: none; padding: 10px 18px;
+          border-radius: 6px; font-weight: 600; }
+  a.btn:hover { background: #4752c4; }
+  .err { color: #f23f43; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Opening the store app…</h1>
+  <p id="msg">If nothing happens, click the button below. Your browser may ask to allow opening the app.</p>
+  <a class="btn" id="go" href="#">Open app</a>
+</main>
+<script>
+  // Only forward to known store-client link schemes, so this page can't be used to open anything else.
+  var ALLOWED = [
+    { prefix: "steam://", name: "Steam" },
+    { prefix: "com.epicgames.launcher://", name: "Epic Games Launcher" },
+    { prefix: "goggalaxy://", name: "GOG Galaxy" },
+    { prefix: "uplay://", name: "Ubisoft Connect" },
+    { prefix: "origin2://", name: "EA app" },
+    { prefix: "battlenet://", name: "Battle.net" }
+  ];
+  var to = new URLSearchParams(location.search).get("to") || "";
+  var match = ALLOWED.filter(function (a) { return to.toLowerCase().indexOf(a.prefix) === 0; })[0];
+  var go = document.getElementById("go");
+  if (match && !/[\s<>"']/.test(to)) {
+    document.getElementById("title").textContent = "Opening " + match.name + "…";
+    go.textContent = "Open in " + match.name;
+    go.href = to;
+    location.href = to;
+  } else {
+    document.getElementById("title").textContent = "Unsupported link";
+    document.getElementById("msg").innerHTML = '<span class="err">This link isn\'t a supported store app link.</span>';
+    go.style.display = "none";
+  }
+</script>
+</body>
+</html>
