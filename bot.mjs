@@ -5,7 +5,8 @@
 import { readFile, writeFile } from "node:fs/promises";
 
 const STATE_FILE = new URL("./posted.json", import.meta.url);
-const WEBHOOK = process.env.DISCORD_WEBHOOK_URL;
+// Tolerate stray whitespace, BOMs or quotes from copy/paste.
+const WEBHOOK = (process.env.DISCORD_WEBHOOK_URL || "").replace(/^[\s﻿"']+|[\s"']+$/g, "") || null;
 const DRY_RUN = process.env.DRY_RUN === "1";
 const KEEP_DAYS = 180; // forget posted games after this long
 
@@ -155,6 +156,14 @@ async function loadState() {
 
 async function main() {
   if (!WEBHOOK && !DRY_RUN) throw new Error("Set DISCORD_WEBHOOK_URL (or DRY_RUN=1).");
+  if (!DRY_RUN && !/^https:\/\/(?:\w+\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(WEBHOOK)) {
+    // Never print the value itself, just enough to diagnose a bad paste.
+    throw new Error(
+      `DISCORD_WEBHOOK_URL doesn't look like a Discord webhook URL ` +
+        `(length ${WEBHOOK.length}, starts with "https://discord": ${WEBHOOK.startsWith("https://discord")}, ` +
+        `contains "/api/webhooks/": ${WEBHOOK.includes("/api/webhooks/")}). Copy it again from Discord and re-set the secret.`
+    );
+  }
 
   const state = await loadState();
   const now = Date.now();
