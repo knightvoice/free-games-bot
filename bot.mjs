@@ -126,12 +126,19 @@ function toEmbed(g) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function post(embed) {
+async function post(embed, ping) {
+  const payload = { username: "Free Games", embeds: [embed] };
+  if (ping) {
+    payload.content = "@everyone free game alert!";
+    payload.allowed_mentions = { parse: ["everyone"] };
+  } else {
+    payload.allowed_mentions = { parse: [] };
+  }
   for (let attempt = 0; attempt < 5; attempt++) {
     const res = await fetch(WEBHOOK, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username: "Free Games", embeds: [embed] }),
+      body: JSON.stringify(payload),
     });
     if (res.status === 429) {
       const body = await res.json().catch(() => ({}));
@@ -190,11 +197,14 @@ async function main() {
 
   console.log(`Found ${all.length} free games, ${fresh.length} new.`);
 
+  // One @everyone per run (on the first new game), so a batch doesn't ping 13 times.
+  let pinged = false;
   for (const g of fresh) {
     if (DRY_RUN) {
       console.log(`[dry run] ${g.store.padEnd(11)} | ${g.title} | ${g.worth ?? "-"} | ${g.url}`);
     } else {
-      await post(toEmbed(g));
+      await post(toEmbed(g), !pinged);
+      pinged = true;
       await sleep(1200);
     }
     state.posted[g.key] = now;
